@@ -1,15 +1,41 @@
 'use strict';
 
 const habitStorageKey = 'my-day-habits';
+const customHabitStorageKey = 'my-day-custom-habits';
+const habitWeekdays = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const habits = [
   {id: 'reading', title: 'Почитать книгу', schedule: 'Каждый день', icon: '▤', days: [0, 1, 2, 3, 4, 5, 6]},
   {id: 'gym', title: 'Сходить в зал', schedule: 'Пн · Ср · Пт', icon: '↗', days: [1, 3, 5]}
 ];
 let habitMarks = readSaved(habitStorageKey, {});
+let customHabits = readCustomHabits();
 let habitDate;
 
+function readCustomHabits() {
+  return readSaved(customHabitStorageKey, []).filter(habit =>
+    typeof habit?.id === 'string' && /^custom-[a-z0-9-]+$/.test(habit.id) &&
+    typeof habit.title === 'string' && habit.title.trim() && habit.title.length <= 80 &&
+    typeof habit.startedOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(habit.startedOn) &&
+    Array.isArray(habit.days) && habit.days.length > 0 &&
+    habit.days.every(day => Number.isInteger(day) && day >= 0 && day <= 6)
+  );
+}
+
+function habitIsActive(habit, date) {
+  return !habit.startedOn || date >= habit.startedOn;
+}
+
+function activeHabits(date) {
+  return [...habits, ...customHabits.filter(habit => habitIsActive(habit, date))];
+}
+
+function describeCustomSchedule(habit) {
+  const days = [1, 2, 3, 4, 5, 6, 0].filter(day => habit.days.includes(day));
+  return days.length === 7 ? 'Каждый день' : days.map(day => habitWeekdays[day]).join(' · ');
+}
+
 function isScheduled(habit, date) {
-  return habit.days.includes(parseDay(date).getUTCDay());
+  return habitIsActive(habit, date) && habit.days.includes(parseDay(date).getUTCDay());
 }
 
 function marksForHabit(id) {
@@ -17,7 +43,7 @@ function marksForHabit(id) {
 }
 
 function getHabitDaySummary(date) {
-  const planned = habits.filter(habit => isScheduled(habit, date));
+  const planned = activeHabits(date).filter(habit => isScheduled(habit, date));
   return {total: planned.length, done: planned.filter(habit => marksForHabit(habit.id).includes(date)).length};
 }
 
@@ -44,7 +70,7 @@ function getHabitStreak(habit, date, today = localToday()) {
   return countStreak(anchor, today, day => {
     if (!isScheduled(habit, day)) return {total: 0, done: 0};
     return {total: 1, done: Number(marks.has(day))};
-  });
+  }, habit.startedOn);
 }
 
 function updateHabitMark(habit, date, checked) {
@@ -63,14 +89,14 @@ function updateHabitMark(habit, date, checked) {
 function renderHabits(date) {
   habitDate = date;
   const today = localToday();
-  const cards = habits.map(habit => {
+  const cards = activeHabits(date).map(habit => {
     const row = document.createElement('div');
     row.className = 'habit-card';
 
     const icon = document.createElement('span');
     icon.className = 'habit-mark';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = habit.icon;
+    icon.textContent = habit.icon ?? '✦';
 
     const copy = document.createElement('div');
     copy.className = 'habit-copy';
@@ -79,7 +105,7 @@ function renderHabits(date) {
     const note = document.createElement('span');
     note.className = 'habit-note';
     const scheduled = isScheduled(habit, date);
-    note.textContent = scheduled ? habit.schedule : 'День отдыха';
+    note.textContent = scheduled ? (habit.schedule ?? describeCustomSchedule(habit)) : 'День отдыха';
     if (scheduled && date > today) note.textContent = 'Можно отметить в этот день';
     copy.append(name, note);
 
@@ -122,12 +148,54 @@ function renderOverallStreak() {
   badge.replaceChildren('🔥 Серия дней ', number);
 }
 
+const habitForm = document.querySelector('#habit-form');
+const habitError = document.querySelector('#habit-error');
+
+document.querySelector('#habit-every-day').addEventListener('click', () => {
+  for (const day of habitForm.querySelectorAll('input[name="days"]')) day.checked = true;
+  habitError.textContent = '';
+});
+
+habitForm.addEventListener('input', () => { habitError.textContent = ''; });
+habitForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const data = new FormData(habitForm);
+  const title = data.get('title').trim();
+  const days = data.getAll('days').map(Number);
+  if (!title || title.length > 80) {
+    habitError.textContent = 'Введите название привычки до 80 символов.';
+    document.querySelector('#habit-title').focus();
+    return;
+  }
+  if (!days.length) {
+    habitError.textContent = 'Выберите хотя бы один день недели.';
+    habitForm.querySelector('input[name="days"]').focus();
+    return;
+  }
+  const startedOn = localToday();
+  customHabits.push({id: 'custom-' + makeEntryId(), title, days, startedOn});
+  writeSaved(customHabitStorageKey, customHabits);
+  habitForm.reset();
+  habitError.textContent = '';
+  const settings = document.querySelector('#habit-settings');
+  settings.open = false;
+  settings.querySelector('summary').focus();
+  if (habitDate < startedOn) selectDay(startedOn);
+  else renderHabits(habitDate);
+  renderOverallStreak();
+  window.dispatchEvent(new Event('habits:changed'));
+});
+
 window.addEventListener('tasks:changed', () => renderOverallStreak());
 window.addEventListener('storage', event => {
+  if (event.key === customHabitStorageKey || event.key === null) {
+    customHabits = readCustomHabits();
+  }
   if (event.key === habitStorageKey || event.key === null) {
     habitMarks = readSaved(habitStorageKey, {});
-    if (habitDate) renderHabits(habitDate);
-    renderOverallStreak();
-    window.dispatchEvent(new Event('habits:changed'));
   }
+  if (![habitStorageKey, customHabitStorageKey, null].includes(event.key)) return;
+  if (habitDate) renderHabits(habitDate);
+  renderOverallStreak();
+  window.dispatchEvent(new Event('habits:changed'));
 });
