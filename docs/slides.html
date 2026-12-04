@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мой день — предзащита</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.45 system-ui, sans-serif; background: #e7e9d8; color: #223b31; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1120px, calc(100% - 32px)); margin: 24px auto; }
+    section { min-height: min(620px, calc(100vh - 106px)); padding: clamp(24px, 6vw, 72px); background: #faf8ed; border-radius: 24px; box-shadow: 0 15px 50px #233c3020; }
+    section[hidden] { display: none; }
+    .dark { background: #223b31; color: #fff9e8; }
+    .eyebrow { font-size: .79rem; letter-spacing: .13em; text-transform: uppercase; }
+    h1, h2 { font: normal clamp(2.1rem, 6vw, 5rem)/1.02 Georgia, serif; margin: .25em 0; letter-spacing: -.05em; }
+    .dark h1 { font-size: clamp(3rem, 11vw, 8rem); }
+    p, li { font-size: clamp(.95rem, 2.35vw, 1.65rem); }
+    .eyebrow a, aside a { color: inherit; }
+    .lead { max-width: 40rem; }
+    aside { font-size: .85rem; margin-top: 24px; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; margin-block: 25px; }
+    .card { border: 1px solid #aeb8a1; padding: 14px; border-radius: 12px; }
+    .card p { font-size: 1rem; margin: 5px 0 0; }
+    .track { margin-block: 20px; font-size: clamp(1.05rem,3vw,2rem); }
+    table { width: 100%; border-collapse: collapse; margin-block: 24px; font-size: clamp(.72rem, 1.5vw, 1rem); }
+    th, td { padding: .6em .55em; text-align: left; vertical-align: top; border-bottom: 1px solid #aeb8a1; }
+    nav { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    button, .minilink { border: 1px solid #7d8f79; border-radius: 8px; padding: 8px 13px; background: #faf8ed; color: #223b31; font: inherit; }
+    button:disabled { opacity: .6; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #a8422b; outline-offset: 3px; }
+    .dark .card { border-color: #bac985; }
+    .star { color: #d7e299; font-size: 2rem; }
+    @page { size: 13.333in 7.5in; margin: 0; }
+    @media print {
+      body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      main { margin: 0; width: auto; }
+      section, section[hidden] { display: block; min-height: 0; height: 7.5in; padding: .58in; border-radius: 0; box-shadow: none; break-after: page; }
+      section:last-of-type { break-after: auto; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="dark">
+      <div class="star" aria-hidden="true">✦</div>
+      <p class="eyebrow">Предзащита · ЭФБО-16-25</p>
+      <h1>Мой день</h1>
+      <p class="lead">Один экран для учебных дел и регулярных привычек.</p>
+      <p class="lead">Студент выбирает дату, отмечает выполнение и видит свой ритм.</p>
+      <aside>Каемов Егор · Рахманов Абубакр · Макиев Марат · <a href="practice-1.md">ПЗ №1</a></aside>
+    </section>
+    <section>
+      <p class="eyebrow">Архитектура</p>
+      <h2>Один браузерный контейнер</h2>
+      <p class="track">Студент → календарь → дела и привычки</p>
+      <div class="split">
+        <div class="card"><strong>Интерфейс</strong><p>Общий HTML и CSS, одна выбранная дата.</p></div>
+        <div class="card"><strong>Логика</strong><p>Календарь, дела и привычки в отдельных модулях.</p></div>
+        <div class="card"><strong>Данные</strong><p>Отметки и дела сохраняются по двум ключам localStorage.</p></div>
+      </div>
+      <aside><a href="practice-5.md">C4 · контейнер</a> · <a href="practice-6.md">компоненты</a></aside>
+    </section>
+    <section>
+      <p class="eyebrow">Архитектурные решения</p>
+      <h2>Три решения для MVP</h2>
+      <table>
+        <thead><tr><th>Решение</th><th>Причина выбора</th><th>Цена</th><th>Когда пересмотрим</th></tr></thead>
+        <tbody>
+          <tr><td>ADR-01 · браузер</td><td>Один экран и простой запуск</td><td>Нет общей учётной записи</td><td>Нужна история на разных устройствах</td></tr>
+          <tr><td>ADR-02 · localStorage</td><td>Две небольшие коллекции</td><td>Привязка к origin, нет транзакций чтение–изменение–запись</td><td>Нужна конкурентная запись</td></tr>
+          <tr><td>ADR-03 · вычисляемые серии</td><td>Прошлые отметки можно исправить</td><td>Длинная серия требует перебора дат</td><td>Замеры обнаружат задержку или меняется смысл даты</td></tr>
+        </tbody>
+      </table>
+      <aside><a href="practice-9.md">ADR-01–03 · принято для MVP</a></aside>
+    </section>
+    <section>
+      <p class="eyebrow">Доказательство</p>
+      <h2>Как проверяем общий огонёк</h2>
+      <div class="split">
+        <div class="card"><strong>F05 · требование</strong><p>Серия считает полностью закрытые дни до сегодня.</p></div>
+        <div class="card"><strong>K1/K2/K3/K5 · реализация</strong><p>Дата и событие, сводка дел, расчёт и отображение.</p></div>
+        <div class="card"><strong>T05/T06 и M04 · проверка</strong><p>Снятие галочки, неполное сегодня и пропуск пустого дня.</p></div>
+      </div>
+      <p>8 требований связаны с реализацией и проверками.</p>
+      <aside><a href="practice-11.md">Матрица</a> · <a href="verification.md">протокол</a></aside>
+    </section>
+    <section>
+      <p class="eyebrow">Границы версии</p>
+      <h2>История зависит от браузера</h2>
+      <div class="split">
+        <div class="card"><strong>AR1 · смена origin</strong><p>На другом порту данные прежнего запуска не видны. Показываем демо на одном адресе.</p></div>
+        <div class="card"><strong>AR4 · правки из двух вкладок</strong><p>Одновременные записи могут перекрыться. Проверим потребность в транзакциях.</p></div>
+        <div class="card"><strong>V1 · продуктовая гипотеза</strong><p>Интервью ещё не проводили. Вопросы готовы в ПЗ №1.</p></div>
+      </div>
+      <aside><a href="practice-12.md">Реестр рисков</a> · <a href="practice-13.md">открытые вопросы</a></aside>
+    </section>
+    <section class="dark">
+      <p class="eyebrow">Живое демо</p>
+      <h2>От даты до сохранённой серии</h2>
+      <ol>
+        <li>Календарь · переключить неделю и дату.</li>
+        <li>Дела · добавить и выполнить дело на завтра.</li>
+        <li>Привычки · показать два огонька и снять отметку.</li>
+        <li>Интеграция · обновить страницу и восстановить записи.</li>
+      </ol>
+      <a class="minilink" href="../index.html" target="_blank" rel="noopener">Открыть ежедневник</a>
+      <aside><a href="practice-14.md">Сценарий предзащиты</a></aside>
+    </section>
+    <nav aria-label="Управление слайдами">
+      <button id="back" type="button" aria-label="Предыдущий слайд">←</button>
+      <span id="position" role="status"></span>
+      <button id="next" type="button" aria-label="Следующий слайд">→</button>
+      <button id="print" type="button">Печать / PDF</button>
+    </nav>
+  </main>
+  <script>
+    const slides = [...document.querySelectorAll('section')];
+    const back = document.querySelector('#back');
+    const next = document.querySelector('#next');
+    const position = document.querySelector('#position');
+    let active = 0;
+    function show(index) {
+      active = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, i) => { slide.hidden = i !== active; });
+      back.disabled = active === 0;
+      next.disabled = active === slides.length - 1;
+      position.textContent = (active + 1) + ' / ' + slides.length;
+    }
+    back.addEventListener('click', () => show(active - 1));
+    next.addEventListener('click', () => show(active + 1));
+    document.querySelector('#print').addEventListener('click', () => window.print());
+    document.addEventListener('keydown', event => {
+      if (event.key === 'ArrowLeft') show(active - 1);
+      if (event.key === 'ArrowRight') show(active + 1);
+    });
+    show(0);
+  </script>
+</body>
+</html>
