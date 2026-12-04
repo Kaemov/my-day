@@ -72,9 +72,13 @@ async function run() {
     await page.reload();
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'К содержанию');
-    await date.focus();
-    await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.className), 'day');
+    const firstDay = page.locator('#week-days button').first();
+    for (let step = 0; step < 15; step++) {
+      if (await firstDay.evaluate(button => button === document.activeElement)) break;
+      await page.keyboard.press('Tab');
+    }
+    assert.equal(await firstDay.evaluate(button => button === document.activeElement), true);
+    assert.equal(await firstDay.evaluate(button => getComputedStyle(button).outlineStyle), 'solid');
     await page.keyboard.press('Enter');
     assert.equal(await date.inputValue(), '2026-11-30');
 
@@ -84,8 +88,24 @@ async function run() {
     await title.fill('Дело при отказе записи');
     await title.press('Enter');
     assert.equal(await page.locator('#storage-warning').isVisible(), true);
+    await page.reload();
+    await page.evaluate(() => localStorage.setItem('my-day-tasks', '[broken'));
+    await page.reload();
+    assert.equal(await taskProgress.textContent(), 'Выполнено 0 из 0');
+
+    await page.setViewportSize({width: 1280, height: 900});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= 1280), true);
+    assert.notEqual(await page.locator('.panels').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length), 1);
+
+    await page.goto(new URL('/docs/slides.html', page.url()).href);
+    assert.equal(await page.locator('section').count(), 6);
+    assert.equal(await page.getByRole('heading', {name: 'Мой день'}).isVisible(), true);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.getByRole('heading', {name: 'Один браузерный контейнер'}).isVisible(), true);
+    await page.emulateMedia({media: 'print'});
+    assert.equal(await page.locator('section:visible').count(), 6);
     assert.deepEqual(errors, []);
-    console.log('M01–M07: браузерные проверки прошли');
+    console.log('M01–M07: браузерные проверки прошли, шесть слайдов доступны для печати');
   } finally {
     await browser.close();
   }
