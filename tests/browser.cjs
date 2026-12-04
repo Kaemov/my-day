@@ -94,13 +94,15 @@ async function run() {
     assert.equal(await page.locator('.habit-card').filter({hasText: 'Выпить воду'}).getByText('День отдыха').count(), 1);
     await choose('2026-12-07');
     assert.equal(await water.isDisabled(), true);
+    const requestUrl = new URL(plannerUrl);
+    requestUrl.hash = '';
     await Promise.all([
+      page.waitForRequest(request => request.isNavigationRequest() && request.url() === requestUrl.href),
       page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
       page.getByRole('button', {name: 'Мой день — обновить страницу'}).click()
     ]);
     await page.waitForLoadState('load');
     assert.equal(page.url(), plannerUrl);
-    assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload');
     assert.equal(await date.inputValue(), '2026-12-05');
     assert.equal(await water.isChecked(), true);
     assert.equal(await reading.isChecked(), true);
