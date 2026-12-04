@@ -68,6 +68,51 @@ async function run() {
     await choose('2026-12-06');
     assert.equal(await task.isChecked(), true);
 
+    const plannerUrl = new URL('index.html?view=planner#habits', page.url()).href;
+    await page.goto(plannerUrl);
+    await page.locator('#habit-settings summary').click();
+    const habitTitle = page.getByRole('textbox', {name: 'Название привычки'});
+    const saveHabit = page.getByRole('button', {name: 'Сохранить привычку'});
+    await habitTitle.fill('   ');
+    await saveHabit.click();
+    assert.match(await page.getByRole('alert').textContent(), /Введите название/);
+    await habitTitle.fill('Выпить воду');
+    await saveHabit.click();
+    assert.match(await page.getByRole('alert').textContent(), /Выберите хотя бы один день/);
+    await page.getByRole('checkbox', {name: 'Понедельник', exact: true}).check();
+    await page.getByRole('checkbox', {name: 'Суббота', exact: true}).check();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= 360), true);
+    await saveHabit.click();
+    const water = page.getByRole('checkbox', {name: 'Выпить воду'});
+    assert.equal(await overall.textContent(), '1');
+    await water.check();
+    assert.equal(await overall.textContent(), '2');
+    await choose('2026-12-04');
+    assert.equal(await page.getByText('Выпить воду', {exact: true}).count(), 0);
+    await choose('2026-12-06');
+    assert.equal(await water.count(), 0);
+    assert.equal(await page.locator('.habit-card').filter({hasText: 'Выпить воду'}).getByText('День отдыха').count(), 1);
+    await choose('2026-12-07');
+    assert.equal(await water.isDisabled(), true);
+    await Promise.all([
+      page.waitForEvent('framenavigated', frame => frame === page.mainFrame()),
+      page.getByRole('button', {name: 'Мой день — обновить страницу'}).click()
+    ]);
+    await page.waitForLoadState('load');
+    assert.equal(page.url(), plannerUrl);
+    assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload');
+    assert.equal(await date.inputValue(), '2026-12-05');
+    assert.equal(await water.isChecked(), true);
+    assert.equal(await reading.isChecked(), true);
+    assert.equal(await overall.textContent(), '2');
+    await page.locator('#habit-settings summary').click();
+    await habitTitle.fill('Разминка');
+    await page.getByRole('button', {name: 'Каждый день', exact: true}).click();
+    assert.equal(await page.locator('#habit-form input[name="days"]:checked').count(), 7);
+    await saveHabit.click();
+    assert.equal(await page.getByRole('checkbox', {name: 'Разминка'}).count(), 1);
+    await page.goto(new URL('./', plannerUrl).href);
+
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= 360), true);
     await page.reload();
     await page.keyboard.press('Tab');
@@ -105,7 +150,7 @@ async function run() {
     await page.emulateMedia({media: 'print'});
     assert.equal(await page.locator('section:visible').count(), 6);
     assert.deepEqual(errors, []);
-    console.log('M01–M07: браузерные проверки прошли, шесть слайдов доступны для печати');
+    console.log('Браузерные проверки прошли, включая обновление страницы и добавление привычек');
   } finally {
     await browser.close();
   }
