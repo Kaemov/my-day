@@ -95,3 +95,16 @@ test('T08 — marking a future habit or a gym rest day is ignored', () => {
   run("updateHabitMark(habits[1], '2026-12-03', true)");
   assert.equal(run('Object.keys(habitMarks).length'), 0);
 });
+
+test('T09 — custom habits count from creation and only on scheduled days', () => {
+  store.set('my-day-custom-habits', JSON.stringify([
+    {id: 'custom-test', title: 'Вода', days: [5, 6], startedOn: '2026-12-05'},
+    {id: 'reading', title: 'Повреждённая запись', days: [0], startedOn: '2026-12-05'}
+  ]));
+  run("customHabits = readCustomHabits(); habitMarks = {'custom-test': ['2026-12-04', '2026-12-05']}");
+  assert.equal(run('customHabits.length'), 1);
+  assert.equal(run("getHabitDaySummary('2026-12-04').total"), 2);
+  assert.equal(run("getHabitDaySummary('2026-12-05').total"), 2);
+  assert.equal(run("getHabitDaySummary('2026-12-06').total"), 1);
+  assert.equal(run("getHabitStreak(customHabits[0], '2026-12-05', '2026-12-05')"), 1);
+});
