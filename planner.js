@@ -30,6 +30,12 @@ function writeSaved(key, value) {
   }
 }
 
+function makeEntryId() {
+  return typeof globalThis.crypto?.randomUUID === 'function'
+    ? globalThis.crypto.randomUUID()
+    : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+}
+
 function tasksForDay(date) {
   return tasks.filter(task => task && task.date === date && typeof task.title === 'string');
 }
@@ -81,10 +87,7 @@ taskForm.addEventListener('submit', event => {
     taskTitleInput.reportValidity();
     return;
   }
-  const id = typeof globalThis.crypto?.randomUUID === 'function'
-    ? globalThis.crypto.randomUUID()
-    : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-  tasks.push({id, title, date: taskDate, done: false});
+  tasks.push({id: makeEntryId(), title, date: taskDate, done: false});
   renderTasks(taskDate);
   saveTaskChanges();
   taskForm.reset();
