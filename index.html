@@ -12,7 +12,7 @@
   <a class="skip" href="#main">К содержанию</a>
   <header class="masthead shell">
     <div id="overall-streak" class="overall" role="status"></div>
-    <a class="brand" href="./"><span aria-hidden="true">✦</span> Мой день</a>
+    <button class="brand" id="reload-day" type="button" aria-label="Мой день — обновить страницу"><span aria-hidden="true">✦</span> Мой день</button>
   </header>
   <main id="main" class="shell">
     <noscript>Включите JavaScript, чтобы пользоваться ежедневником.</noscript>
@@ -53,6 +53,29 @@
       </section>
       <section id="habits" class="panel habits" aria-labelledby="habits-heading">
         <div class="panel-head"><h2 id="habits-heading">Привычки</h2><p>Личные серии</p></div>
+        <details id="habit-settings" class="habit-settings">
+          <summary>Добавить привычку</summary>
+          <form id="habit-form" class="habit-form" novalidate>
+            <label for="habit-title">Название привычки</label>
+            <input id="habit-title" name="title" type="text" maxlength="80" placeholder="Например, выпить стакан воды" required>
+            <fieldset>
+              <legend>Дни недели</legend>
+              <div class="habit-days">
+                <label><input type="checkbox" name="days" value="1" aria-label="Понедельник"><span>Пн</span></label>
+                <label><input type="checkbox" name="days" value="2" aria-label="Вторник"><span>Вт</span></label>
+                <label><input type="checkbox" name="days" value="3" aria-label="Среда"><span>Ср</span></label>
+                <label><input type="checkbox" name="days" value="4" aria-label="Четверг"><span>Чт</span></label>
+                <label><input type="checkbox" name="days" value="5" aria-label="Пятница"><span>Пт</span></label>
+                <label><input type="checkbox" name="days" value="6" aria-label="Суббота"><span>Сб</span></label>
+                <label><input type="checkbox" name="days" value="0" aria-label="Воскресенье"><span>Вс</span></label>
+              </div>
+              <button id="habit-every-day" class="habit-all" type="button">Каждый день</button>
+            </fieldset>
+            <p class="habit-note">Новая привычка учитывается с сегодняшнего дня.</p>
+            <p id="habit-error" class="habit-error" role="alert"></p>
+            <button type="submit" class="add">Сохранить привычку</button>
+          </form>
+        </details>
         <div id="habit-list" class="habit-list"></div>
       </section>
     </div>
