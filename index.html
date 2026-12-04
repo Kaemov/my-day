@@ -3,29 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Мой день</title>
+  <meta name="theme-color" content="#f5f2e9">
+  <meta name="description" content="Студенческий планировщик дел и привычек.">
+  <title>Мой день — ежедневник</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>Мой день</h1>
-    <label for="day-date">Дата</label>
-    <input id="day-date" type="date">
-
-    <section aria-labelledby="tasks-heading">
-      <h2 id="tasks-heading">Дела</h2>
-      <form id="task-form">
-        <label for="task-title">Новое дело</label>
-        <input id="task-title" type="text" required disabled>
-        <button type="submit" disabled>Добавить</button>
-      </form>
-      <p id="task-progress" aria-live="polite">Выполнено 0 из 0</p>
-      <ul id="task-list"></ul>
+  <a class="skip" href="#main">К содержанию</a>
+  <header class="masthead shell">
+    <a class="brand" href="./"><span aria-hidden="true">✦</span> Мой день</a>
+    <div id="overall-streak" class="overall" role="status"></div>
+  </header>
+  <main id="main" class="shell">
+    <noscript>Включите JavaScript, чтобы пользоваться ежедневником.</noscript>
+    <p id="storage-warning" class="warning" role="status" hidden>Хранилище браузера недоступно. Изменения могут исчезнуть после обновления страницы.</p>
+    <section class="hero" aria-labelledby="day-heading">
+      <div class="hero-copy">
+        <p id="day-context" class="eyebrow"></p>
+        <h1 id="day-heading">Мой день</h1>
+        <p id="day-progress" aria-live="polite"></p>
+      </div>
+      <div id="day-dial" class="dial" aria-hidden="true">
+        <div class="dial-center"><strong id="day-percent">0%</strong><span>план дня</span></div>
+        <i>✦</i>
+      </div>
     </section>
-
-    <section id="habits"></section>
+    <section id="calendar" class="calendar" aria-labelledby="week-heading">
+      <div class="calendar-top">
+        <div><h2 id="week-heading">Неделя</h2><p id="week-range"></p></div>
+        <div class="calendar-controls">
+          <button type="button" class="outline" id="prev-week" aria-label="Предыдущая неделя">←</button>
+          <button type="button" class="outline" id="next-week" aria-label="Следующая неделя">→</button>
+          <button type="button" class="outline" id="today">Сегодня</button>
+          <label class="date-control"><span class="sr-only">Выбрать дату</span><input id="day-date" type="date" min="0001-01-01" max="9999-12-31"></label>
+        </div>
+      </div>
+      <div id="week-days" class="week-days" aria-label="Дни недели" role="group"></div>
+    </section>
+    <div class="panels">
+      <section class="panel tasks" aria-labelledby="tasks-heading">
+        <div class="panel-head"><h2 id="tasks-heading">Дела</h2><p id="task-progress" aria-live="polite"></p></div>
+        <form id="task-form">
+          <label class="sr-only" for="task-title">Название дела</label>
+          <input id="task-title" type="text" placeholder="Например, сдать отчёт" maxlength="160" required>
+          <button class="add" type="submit"><span aria-hidden="true">+</span> Добавить</button>
+        </form>
+        <ul id="task-list" class="task-list"></ul>
+        <p id="task-empty" class="empty" hidden>На этот день пока нет дел</p>
+      </section>
+      <section id="habits" class="panel habits" aria-labelledby="habits-heading">
+        <div class="panel-head"><h2 id="habits-heading">Привычки</h2><p>Личные серии</p></div>
+        <div id="habit-list" class="habit-list"></div>
+      </section>
+    </div>
   </main>
-  <script src="habits.js"></script>
+  <footer class="shell footer"><span><span aria-hidden="true">✦</span> Мой день</span><span>Данные хранятся в этом браузере</span></footer>
   <script src="planner.js"></script>
+  <script src="habits.js"></script>
+  <script src="calendar.js"></script>
 </body>
 </html>
