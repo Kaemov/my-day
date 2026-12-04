@@ -96,6 +96,7 @@ function refreshToday() {
 }
 
 calendarInput.addEventListener('change', () => selectDay(calendarInput.value));
+document.querySelector('#reload-day').addEventListener('click', () => window.location.reload());
 document.querySelector('#prev-week').addEventListener('click', () => selectDay(shiftDay(selectedDay, -7)));
 document.querySelector('#next-week').addEventListener('click', () => selectDay(shiftDay(selectedDay, 7)));
 document.querySelector('#today').addEventListener('click', () => selectDay(localToday()));

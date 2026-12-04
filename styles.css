@@ -20,14 +20,15 @@ button { cursor: pointer; }
 button:disabled, input:disabled { cursor: default; }
 button:disabled { opacity: .46; }
 a { color: inherit; }
-button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #a8422b; outline-offset: 3px; }
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #a8422b; outline-offset: 3px; }
 [hidden] { display: none !important; }
 .shell { width: min(1112px, calc(100% - 72px)); margin-inline: auto; }
 .skip { position: absolute; top: -100px; left: 16px; padding: 10px 14px; background: var(--cream); z-index: 3; }
 .skip:focus { top: 10px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .masthead { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 12px; }
-.brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: bold 1.48rem var(--serif); }
+.brand { display: inline-flex; align-items: center; gap: 9px; padding: 4px 0; border: 0; color: inherit; background: transparent; font: bold 1.48rem var(--serif); }
+.brand:hover { color: var(--rust); }
 .brand span, .footer span span { color: var(--rust); }
 .overall { display: flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 99px; font-size: .83rem; }
 .overall strong { min-width: 1.1em; text-align: center; font-variant-numeric: tabular-nums; }
@@ -74,7 +75,8 @@ h2 { margin: 0; font: normal 1.7rem/1.15 var(--serif); letter-spacing: -.03em; }
 .panel { min-width: 0; padding: 23px; border: 1px solid var(--line); border-radius: 19px; background: var(--cream); }
 .habits { background: #edf0dd; }
 #task-form { display: flex; gap: 8px; margin-top: 17px; }
-#task-title { min-width: 0; flex: 1; padding: 9px 11px; border: 1px solid #aeb3a4; border-radius: 8px; background: white; }
+#task-title, #habit-title { min-width: 0; padding: 9px 11px; border: 1px solid #aeb3a4; border-radius: 8px; background: white; }
+#task-title { flex: 1; }
 .add { padding: 9px 12px; background: var(--rust); color: white; border: 0; border-radius: 8px; }
 .add:hover { background: #773124; }
 .task-list { margin: 12px 0 0; padding: 0; list-style: none; }
@@ -84,10 +86,27 @@ h2 { margin: 0; font: normal 1.7rem/1.15 var(--serif); letter-spacing: -.03em; }
 .task-list input:checked + span { text-decoration: line-through; color: var(--dim); }
 input[type="checkbox"] { width: 20px; height: 20px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--forest); }
 .empty { padding: 12px; margin: 14px 0 0; border: 1px dashed #b6bcab; border-radius: 8px; color: var(--dim); font-size: .88rem; }
+.habit-settings { margin-top: 15px; border: 1px solid #b6bcab; border-radius: 10px; }
+.habit-settings summary { padding: 9px 11px; border-radius: 9px; color: var(--forest); font-size: .88rem; font-weight: 600; cursor: pointer; }
+.habit-settings summary:hover, .habit-settings[open] summary { background: #e4e9cf; }
+.habit-form { display: grid; gap: 8px; padding: 12px; font-size: .88rem; }
+.habit-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.habit-form legend { padding: 0 0 5px; }
+.habit-days { display: flex; flex-wrap: wrap; gap: 5px; }
+.habit-days label { position: relative; }
+.habit-days label > input { position: absolute; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.habit-days label > span { display: grid; place-items: center; min-width: 36px; min-height: 36px; border: 1px solid #b6bcab; border-radius: 7px; background: var(--cream); }
+.habit-days input:checked + span { border-color: var(--forest); background: var(--forest); color: white; }
+.habit-days input:focus-visible + span { outline: 3px solid #a8422b; outline-offset: 2px; }
+.habit-all { margin-top: 5px; padding: 3px 0; border: 0; color: var(--forest); background: transparent; text-decoration: underline; }
+.habit-form p { margin: 0; }
+.habit-error { color: var(--rust); }
+.habit-form .add { justify-self: start; }
 .habit-list { display: grid; gap: 9px; margin-top: 17px; }
 .habit-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 10px; background: var(--cream); border: 1px solid var(--line); border-radius: 10px; }
 .habit-mark { display: grid; place-items: center; min-width: 34px; min-height: 34px; border-radius: 8px; background: #e8ebd4; color: var(--forest); font-size: 1.16rem; }
 .habit-copy { display: grid; font-size: .9rem; }
+.habit-copy strong { overflow-wrap: anywhere; }
 .habit-note { font-size: .76rem; color: var(--dim); }
 .habit-actions { display: flex; align-items: center; gap: 9px; }
 .habit-toggle { display: grid; place-items: center; min-width: 36px; min-height: 36px; cursor: pointer; }
