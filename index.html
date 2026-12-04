@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мой день</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Мой день</h1>
+    <label for="day-date">Дата</label>
+    <input id="day-date" type="date">
+
+    <section aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Дела</h2>
+      <form id="task-form">
+        <label for="task-title">Новое дело</label>
+        <input id="task-title" type="text" required disabled>
+        <button type="submit" disabled>Добавить</button>
+      </form>
+      <p id="task-progress" aria-live="polite">Выполнено 0 из 0</p>
+      <ul id="task-list"></ul>
+    </section>
+
+    <section id="habits"></section>
+  </main>
+  <script src="habits.js"></script>
+  <script src="planner.js"></script>
+</body>
+</html>

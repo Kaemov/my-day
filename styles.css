@@ -1,0 +1,27 @@
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+}
+
+section {
+  margin-block-start: 1.5rem;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+}
+
+#task-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
